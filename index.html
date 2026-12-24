@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TheRemusSuperEngine</title>
+<meta name="description" content="Write a script, pick an emotion for every line, and Aiden acts it out. Runs entirely on your phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1815">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Remus Voice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<style>
+@font-face { font-family:Marcellus; src:url(fonts/marcellus.woff2) format('woff2'); font-display:swap; }
+@font-face { font-family:Commissioner; font-weight:100 900; src:url(fonts/commissioner.woff2) format('woff2'); font-display:swap; }
+:root { color-scheme:dark; --wall:#0B1815; --up:#1A3730; --dock:#060F0C; --slab:#0F201B; --ink:#EDF4EE; --soft:#A6BEB3; --line:#6A8C80; --gold:#F2B632; --og:#241A02; --bad:#FFB4AA; }
+* { box-sizing:border-box; min-width:0; -webkit-tap-highlight-color:transparent; } [hidden] { display:none !important; }
+html, body { height:100%; } body { margin:0; background:var(--wall); color:var(--ink); font:400 17px/1.45 Commissioner,system-ui,sans-serif; font-variant-numeric:tabular-nums; display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; overflow:hidden; }
+body > * { width:100%; max-width:720px; margin-inline:auto; }
+h1, h2, p { margin:0; } h1, h2 { font-family:Marcellus,serif; font-weight:400; line-height:1.15; } canvas { display:block; }
+button, textarea { font:inherit; color:inherit; } button { border:0; background:none; padding:0; cursor:pointer; touch-action:manipulation; } button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+header { padding:calc(12px + env(safe-area-inset-top)) 16px 10px; display:grid; gap:10px; } h1 { font-size:21px; } h1 b { color:var(--gold); font-weight:400; }
+#cast { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.who { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:center; text-align:left; padding:8px 10px; min-height:58px; border-radius:6px; background:var(--slab); }
+.who[aria-pressed=true] { background:var(--up); box-shadow:inset 0 0 0 2px var(--ink); } .who b { display:block; font:400 19px/1.15 Marcellus,serif; color:var(--ink); } .who small { font-size:14px; line-height:1.25; color:var(--soft); display:block; }
+main { background:var(--slab); overflow-y:auto; overscroll-behavior:contain; padding:4px 0 24px; }
+.bar { display:flex; flex-wrap:wrap; gap:4px 18px; padding:6px 16px; } .link { min-height:44px; color:var(--soft); text-decoration:underline; text-underline-offset:4px; }
+ol { list-style:none; margin:0; padding:0; } li { padding:10px 16px 14px; display:grid; gap:6px; } li + li { border-top:1px solid #ffffff12; }
+.top { display:flex; align-items:center; justify-content:space-between; } .mood { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding-right:12px; font-weight:600; color:var(--c); } .mood i { width:14px; height:14px; background:var(--c); box-shadow:0 0 12px var(--c); } .mood::after { content:''; border:5px solid transparent; border-top-color:currentColor; margin-top:5px; opacity:.7; }
+.tools { display:flex; } .icon { width:44px; height:44px; display:grid; place-items:center; } .icon svg { width:20px; height:20px; fill:currentColor; } .icon.dim { color:var(--soft); }
+li textarea { width:100%; resize:none; overflow:hidden; border:0; background:none; padding:2px 0; font-size:18px; line-height:1.4; outline:0; border-bottom:1px solid transparent; } li textarea:focus { border-bottom-color:var(--line); } ::placeholder { color:var(--soft); opacity:1; }
+li canvas { width:100%; height:38px; } .say { font-size:15px; color:var(--soft); } .bad { color:var(--bad); }
+footer { background:var(--dock); max-width:none; padding:10px max(16px,calc(50% - 344px)) calc(14px + env(safe-area-inset-bottom)); display:grid; gap:10px; }
+.now { display:grid; grid-template-columns:56px minmax(0,1fr); gap:12px; align-items:center; } #play { width:56px; height:56px; border-radius:6px; background:var(--ink); color:#0B1815; display:grid; place-items:center; } #play svg { width:24px; height:24px; fill:currentColor; } #status { font-size:15px; color:var(--soft); min-height:22px; } #seek { height:32px; width:100%; touch-action:none; cursor:pointer; }
+.do { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:8px; } .btn { min-height:52px; padding:4px 14px; border-radius:6px; background:var(--up); font-weight:600; } .btn small { display:block; font-weight:400; font-size:13px; line-height:1.2; } .gold { background:var(--gold); color:var(--og); font-weight:700; }
+#first { position:fixed; inset:0; max-width:none; background:var(--wall); display:grid; align-content:center; justify-items:center; gap:18px; padding:28px 24px; text-align:center; z-index:3; overflow:auto; } #first h2 { font-size:32px; } #first p { max-width:34ch; color:var(--soft); } #first canvas { width:148px; height:148px; } #first .btn { min-width:min(300px,80vw); min-height:58px; font-size:18px; }
+#track { width:min(300px,80vw); height:14px; display:grid; grid-template-columns:repeat(20,1fr); gap:3px; } #track i { background:var(--up); } #track i.on { background:var(--gold); box-shadow:0 0 8px #F2B63288; }
+dialog { position:fixed; inset:auto 0 0; width:100%; max-width:720px; margin:0 auto; border:0; border-radius:14px 14px 0 0; background:#16302A; color:var(--ink); padding:18px 16px calc(24px + env(safe-area-inset-bottom)); max-height:86dvh; overflow:auto; } dialog::backdrop { background:#030806b8; } dialog h2 { font-size:24px; margin-bottom:12px; }
+.moods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .moods button { min-height:50px; border-radius:6px; background:var(--slab); color:var(--c); font-weight:600; font-size:16px; } .moods button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--c); }
+#box { width:100%; border:1px solid var(--line); border-radius:6px; background:var(--slab); padding:10px; font-size:17px; } .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+#home { background:var(--slab); border-radius:8px; padding:14px 16px; max-width:36ch !important; color:var(--ink) !important; text-align:left; } #home b { color:var(--gold); }
+#toast { position:fixed; bottom:calc(190px + env(safe-area-inset-bottom)); left:50%; translate:-50% 0; width:min(420px,calc(100% - 32px)); background:var(--ink); color:#0B1815; border-radius:6px; padding:12px 16px; display:flex; justify-content:space-between; gap:14px; z-index:4; box-shadow:0 8px 40px #000a; } #toast button { font-weight:700; text-decoration:underline; min-height:28px; }
+@media (max-width:350px) { .who small { display:none; } .btn { padding-inline:10px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The<b>Remus</b>SuperEngine</h1>
+  <div id="cast" role="group" aria-label="Voice"></div>
+</header>
+<main>
+  <div class="bar"><button class="link" id="add">Add line</button><button class="link" id="paste">Paste script</button><button class="link" id="clear">Clear</button><button class="link" id="about">About</button></div>
+  <ol id="lines" aria-label="Script"></ol>
+</main>
+<footer>
+  <div class="now"><button id="play" aria-label="Play" disabled></button><div><div id="status" role="status"></div><canvas id="seek" aria-hidden="true"></canvas></div></div>
+  <div class="do"><button class="btn" id="speed" aria-label="Talking speed"></button><button class="btn" id="mp3" disabled>MP3</button><button class="btn gold" id="go"></button></div>
+</footer>
+<section id="first" aria-labelledby="ft">
+  <canvas id="face" aria-hidden="true"></canvas>
+  <h2 id="ft">Aiden, on your phone</h2>
+  <p id="fp">Loading.</p>
+  <div id="track" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" hidden></div>
+  <p id="home" hidden><b>First, put it on your Home Screen.</b> Tap Share, then Add to Home Screen, and open it from its new icon. The voice you get here in Safari isn’t shared with the icon.</p>
+  <button class="btn gold" id="get" hidden>Get the voice</button>
+</section>
+<dialog id="sheet"></dialog>
+<div id="toast" role="alert" hidden><span></span><button></button></div>
+<audio id="audio" preload="auto"></audio>
+<script type="module">
+import { wav } from './wav.mjs';
+{
+const $ = id => document.getElementById(id), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const MOODS = { neutral:'#A9B5B0', happy:'#F2C230', excited:'#FF9152', sad:'#8DB4F5', angry:'#FF8A7D', fearful:'#C3A0F0', surprised:'#F58CC5', disgusted:'#B5CC4C', calm:'#5CD0BF', tender:'#F2A9B5', sarcastic:'#D9A377', bored:'#A3AFBD', whisper:'#A9C1EC' };
+const VOICES = [
+  { id:'aiden', name:'Aiden', about:'Acts every emotion', pair:['#8A6A12', '#FFE07A'], mark:'3313130011121231011212320002233210012330100233310001223322201023' },
+  { id:'deep', name:'Deep Aiden', about:'The same, but lower', pair:['#1F5FA8', '#6FD0E8'], mark:'3312221011111232001223320001233110012331100223330000223321201033' }];
+const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2l13 8-13 8z"/></svg>', PAUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>', AGAIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7h-2.4A4.6 4.6 0 1 1 10 5.4V8l5-3.8L10 .4z"/></svg>', CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 3L3 4.6 8.4 10 3 15.4 4.6 17l5.4-5.4 5.4 5.4 1.6-1.6L11.6 10 17 4.6 15.4 3 10 8.4z"/></svg>';
+const cap = s => s[0].toUpperCase() + s.slice(1), STARTER = [['fearful', 'He is one move away from checkmate, and nobody has noticed.'], ['angry', 'And then he took my queen, and he laughed at me!'], ['happy', 'But today, I won! I actually won!']];
+let n = 0; const line = (mood = 'neutral', text = '') => ({ key:'l' + ++n + Date.now().toString(36), mood, text, take:0 });
+
+/* What is on screen, kept on this phone */
+let S = { voice:'aiden', speed:1, lines:STARTER.map(l => line(...l)) };
+const accept = o => { if (!Array.isArray(o?.lines)) return; S = { voice:VOICES.some(v => v.id === o.voice) ? o.voice : 'aiden', speed:[.9, 1, 1.1, 1.2].includes(o.speed) ? o.speed : 1, lines:o.lines.slice(0, 200).map(l => ({ ...line(MOODS[l.mood] ? l.mood : 'neutral', String(l.text || '').slice(0, 1200)), take:l.take | 0 })) }; };
+try { accept(JSON.parse(localStorage.getItem('remus-phone'))); } catch { /* starts fresh */ }
+const kept = () => ({ voice:S.voice, speed:S.speed, lines:S.lines.map(({ mood, text, take }) => ({ mood, text, take })) }), save = () => { try { localStorage.setItem('remus-phone', JSON.stringify(kept())); } catch { /* still works */ } };
+
+/* The engine, in a worker if the phone allows it */
+let engine, ask = 0; const asked = new Map(), told = m => {
+  if (m.id) { const a = asked.get(m.id); asked.delete(m.id); m.ok ? a?.[0](m) : a?.[1](new Error(m.error)); }
+  else if (m.line) { shares[m.line] = m.share; strip(S.lines.find(l => l.key === m.line)); }
+  else if (m.total) progress(m);
+};
+const hire = url => new Promise((ok, no) => {
+  const w = new Worker(url, { type:'module' }), late = setTimeout(() => { w.terminate(); no(new Error('slow')); }, 8000); w.onerror = e => { clearTimeout(late); no(e); };
+  w.onmessage = () => { clearTimeout(late); w.onmessage = e => told(e.data); w.onerror = () => { asked.forEach(a => a[1](new Error('The voice stopped working. Close the app and open it again.'))); asked.clear(); }; ok(m => w.postMessage(m)); };
+});
+async function start() {
+  const url = new URL('./worker.mjs', location.href).href;
+  for (const u of [() => url, () => URL.createObjectURL(new Blob([`import ${JSON.stringify(url)};`], { type:'text/javascript' }))]) try { engine = await hire(u()); return; } catch { /* try the next way */ }
+  const { handle } = await import('./engine.mjs'); let turn = Promise.resolve(); engine = m => { if (m.do === 'stop') handle(m, told); else turn = turn.then(() => handle(m, told)); };
+}
+const call = m => new Promise((ok, no) => { const id = ++ask; asked.set(id, [ok, no]); engine({ ...m, id }); });
+
+/* First visit: get the voice */
+let loaded = false; const track = $('track'); track.append(...Array.from({ length:20 }, () => make('i')));
+function progress({ got, total, fresh }) {
+  const p = got / total; track.hidden = false; track.ariaValueNow = Math.round(p * 100); [...track.children].forEach((e, i) => e.classList.toggle('on', i < p * 20));
+  $('fp').textContent = p >= 1 ? 'Almost ready. Waking up the voice.' : fresh ? `Getting the voice: ${Math.round(got / 1e6)} of ${Math.round(total / 1e6)} MB. This happens once.` : 'Waking up the voice.';
+}
+let list; async function get() {
+  navigator.storage?.persist?.().catch(() => 0); $('home').hidden = true; $('get').hidden = true; track.hidden = false; $('ft').textContent = 'Aiden, on your phone';
+  try { await call({ do:'load', files:list }); loaded = true; $('first').hidden = true; try { localStorage.setItem('remus-phone-here', '1'); } catch { /* asks again next time */ } }
+  catch (e) { $('ft').textContent = 'That didn’t work'; $('fp').textContent = /download/.test(e.message) ? e.message : 'This phone couldn’t start the voice. Close other apps, then try again. It needs a phone from about the last five years.'; console.error(e); track.hidden = true; $('get').textContent = 'Try again'; $('get').hidden = false; }
+}
+$('get').onclick = get;
+
+/* Drawing: the voice's emblem and the tiles of a line */
+function pixels(c, w, h) { const d = devicePixelRatio || 1; c.width = Math.round(w * d); c.height = Math.round(h * d); const x = c.getContext('2d'); x.scale(d, d); return x; }
+function emblem(c, v, s) { const x = pixels(c, s, s), q = s / 8, g = q * .16; for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { const m = +v.mark[r * 8 + (k < 4 ? k : 7 - k)]; x.fillStyle = ['#2B4A41', v.pair[0], v.pair[1], '#F6F1DF'][m]; x.shadowColor = v.pair[1]; x.shadowBlur = m > 1 ? q * .5 : 0; x.fillRect(k * q + g / 2, r * q + g / 2, q - g, q - g); } }
+function tiles(x, left, h, count, wave, colour, share, rows, q, played = 1) {
+  let top = .25; const at = Array.from({ length:count }, (_, i) => { if (!wave) return 0; let m = 0; for (let k = Math.floor(i * wave.length / count); k < Math.max(Math.floor(i * wave.length / count) + 1, (i + 1) * wave.length / count) && k < wave.length; k++) m = Math.max(m, wave[k]); m /= 100; top = Math.max(top, m); return m; });
+  at.forEach((v, i) => { const tall = wave ? Math.max(1, Math.round(v / top * rows)) : 1, on = wave || i < share * count; for (let r = 0; r < tall; r++) { const X = left + i * (q + 2), Y = h - (r + 1) * (q + 2); x.globalAlpha = (i / count < played ? 1 : .4) * [1, .88, .95, .82][(i * 7 + r * 3) % 4]; if (on) { x.fillStyle = colour; x.shadowColor = colour; x.shadowBlur = 6; x.fillRect(X, Y, q, q); } else { x.shadowBlur = 0; x.globalAlpha = .6; x.strokeStyle = '#6A8C80'; x.strokeRect(X + .5, Y + .5, q - 1, q - 1); } } });
+}
+const guess = l => Math.max(.8, l.text.length / 14), shares = {}, takes = new Map(), failed = {}; // finished lines, by what was asked for
+const sig = l => JSON.stringify([S.voice, l.mood, l.text.trim(), l.take]), done = l => takes.get(sig(l)), spoken = () => S.lines.filter(l => /[\p{L}\p{N}]/u.test(l.text));
+function strip(l) { const c = l && rows.get(l.key)?.canvas; if (!c?.clientWidth) return; const w = c.clientWidth, d = done(l), x = pixels(c, w, 38); tiles(x, 1, 36, Math.min(Math.floor(w / 8), Math.round((d?.seconds || guess(l)) * 14)), d?.wave, MOODS[l.mood], busy?.key === l.key ? Math.max(.03, shares[l.key] || 0) : 0, 4, 6); }
+function dock() {
+  const c = $('seek'), w = c.clientWidth; if (!w) return; const x = pixels(c, w, 32), all = spoken(); if (!all.length) return;
+  const secs = all.map(l => done(l)?.seconds || guess(l)), sum = secs.reduce((a, b) => a + b, 0), room = Math.floor(w / 6) - all.length, fresh = mix && mix.made === mixKey(); let left = 0; spans = [];
+  all.forEach((l, i) => { const k = Math.max(1, Math.floor(secs[i] / sum * room)), p = fresh && mix.places[i], pos = p && head.kind === 'mix' && (audio.currentTime || !audio.paused) ? Math.max(0, Math.min(1, (audio.currentTime - p[0]) / (p[1] - p[0]))) : 1; tiles(x, left, 31, k, done(l)?.wave, MOODS[l.mood], busy?.key === l.key ? shares[l.key] || 0 : 0, 5, 4, pos); spans.push([left, k * 6, p]); left += k * 6 + 6; });
+}
+
+/* The script */
+const rows = new Map(); let spans = [];
+const fit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+function row(l) {
+  const text = make('textarea', { value:l.text, rows:1, maxLength:1200, placeholder:'Write what Aiden should say', id:'t' + l.key }), canvas = make('canvas'), note = make('div', { className:'say' }), mood = make('button', { className:'mood' }), play = make('button', { className:'icon', innerHTML:PLAY }), again = make('button', { className:'icon dim', innerHTML:AGAIN }), cut = make('button', { className:'icon dim', innerHTML:CROSS });
+  text.setAttribute('aria-label', 'Line'); play.setAttribute('aria-label', 'Play this line'); again.setAttribute('aria-label', 'Redo this line'); cut.setAttribute('aria-label', 'Delete this line'); canvas.setAttribute('aria-hidden', 'true');
+  text.oninput = () => { l.text = text.value.replace(/\n/g, ' '); if (l.text !== text.value) text.value = l.text; delete failed[l.key]; fit(text); changed(l); };
+  text.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const next = line(l.mood); S.lines.splice(S.lines.indexOf(l) + 1, 0, next); render(); changed(); rows.get(next.key).text.focus(); } };
+  mood.onclick = () => moods(l); play.onclick = () => one(l); again.onclick = () => { l.take++; save(); perform([l]); };
+  cut.onclick = () => { const at = S.lines.indexOf(l); S.lines.splice(at, 1); render(); changed(); toast('Line deleted.', 'Undo', () => { S.lines.splice(at, 0, l); render(); changed(); }); };
+  const box = make('li', {}, make('div', { className:'top' }, mood, make('div', { className:'tools' }, play, again, cut)), text, canvas, note);
+  rows.set(l.key, { box, text, canvas, note, mood, play, again }); return box;
+}
+function render() { rows.clear(); $('lines').replaceChildren(...S.lines.map(row)); S.lines.forEach(l => { fit(rows.get(l.key).text); paint(l); }); }
+function paint(l) {
+  const r = rows.get(l.key); if (!r) return; const d = done(l), now = busy?.key === l.key; r.mood.replaceChildren(make('i'), cap(l.mood)); r.mood.style.setProperty('--c', MOODS[l.mood]); r.mood.ariaLabel = `Emotion: ${l.mood}. Change`;
+  r.play.disabled = !d; r.play.innerHTML = head.key === l.key && !audio.paused ? PAUSE : PLAY; r.again.hidden = !d; r.note.className = 'say' + (failed[l.key] ? ' bad' : ''); r.note.textContent = now ? 'Performing now' : failed[l.key] || ''; r.note.hidden = !r.note.textContent; strip(l);
+}
+function changed(l) { save(); if (l) paint(l); else S.lines.forEach(paint); if (mix && mix.made !== mixKey() && head.kind === 'mix') audio.pause(); summary(); }
+$('add').onclick = () => { const l = line(S.lines.at(-1)?.mood); S.lines.push(l); render(); changed(); rows.get(l.key).text.focus(); };
+$('clear').onclick = () => { const old = S.lines; if (!old.length) return; S.lines = [line()]; render(); changed(); toast('Script cleared.', 'Undo', () => { S.lines = old; render(); changed(); }); };
+
+/* Sheets that come up from the bottom */
+const sheet = $('sheet'), open = (title, ...kids) => { sheet.replaceChildren(make('h2', { textContent:title }), ...kids); sheet.ariaLabel = title; sheet.showModal(); }; sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
+function moods(l) { open('Emotion', make('div', { className:'moods' }, ...Object.keys(MOODS).map(m => { const b = make('button', { textContent:cap(m), onclick:() => { l.mood = m; delete failed[l.key]; sheet.close(); changed(l); } }); b.style.setProperty('--c', MOODS[m]); b.setAttribute('aria-pressed', m === l.mood); return b; }))); }
+function read(script) { // "[angry] text", one line per row; a tag lasts until the next one
+  let mood = 'neutral'; const out = []; for (const row of script.split(/\n+/)) for (const part of row.split(/(?=\[[a-z]+\])/i)) { const t = part.match(/^\s*\[([a-z]+)\]\s*/i); if (t && MOODS[t[1].toLowerCase()]) mood = t[1].toLowerCase(); let text = part.replace(/^\s*\[[^\]]*\]\s*/, '').trim(); while (text) { let cut = text.length > 1000 ? text.lastIndexOf(' ', 1000) : text.length; if (cut < 1) cut = 1000; out.push(line(mood, text.slice(0, cut))); text = text.slice(cut).trim(); } }
+  return out.slice(0, 200);
+}
+$('paste').onclick = () => {
+  const box = make('textarea', { id:'box', rows:9, placeholder:'[angry] He took my queen!\n[sad] I had no chance.' }), use = more => { const got = read(box.value); if (!got.length) return box.focus(); S.lines = more ? [...S.lines.filter(l => l.text.trim()), ...got] : got; sheet.close(); render(); changed(); };
+  box.setAttribute('aria-label', 'Your script'); open('Paste your script', box, make('div', { className:'row' }, make('button', { className:'btn gold', textContent:'Replace script', onclick:() => use(false) }), make('button', { className:'btn', textContent:'Add at the end', onclick:() => use(true) }), make('button', { className:'link', textContent:'Cancel', onclick:() => sheet.close() }))); box.focus();
+};
+$('about').onclick = () => {
+  const p = t => make('p', { textContent:t, style:'margin-bottom:12px' }), a = (t, href) => make('a', { textContent:t, href, target:'_blank', rel:'noopener', style:'color:var(--gold)' });
+  open('About', p('Aiden runs on this phone. Your scripts and recordings are never sent anywhere, and there is no limit and nothing to pay.'), p('He is an artificial voice, not a real person.'), make('p', { style:'margin-bottom:12px' }, 'Voice model: ', a('Pocket TTS', 'https://huggingface.co/kyutai/pocket-tts'), ' by Kyutai (CC BY 4.0), in the ', a('ONNX version', 'https://huggingface.co/KevinAHM/pocket-tts-onnx'), ' by KevinAHM, changed to use less memory. Aiden’s acting clips were made with ', a('Qwen3-TTS', 'https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice'), ' (Apache 2.0). Runs with ONNX Runtime (MIT) and makes MP3s with ', a('lamejs', 'https://www.npmjs.com/package/@breezystack/lamejs'), ' (LGPL 3.0). Fonts: Marcellus and Commissioner (OFL).'), make('button', { className:'btn', textContent:'Close', onclick:() => sheet.close() }));
+};
+let late; function toast(text, label, act) { clearTimeout(late); const t = $('toast'), [s, b] = t.children; s.textContent = text; b.hidden = !label; b.textContent = label || ''; b.onclick = () => { t.hidden = true; act(); }; t.hidden = false; late = setTimeout(() => t.hidden = true, label ? 7000 : 4500); }
+
+/* Performing */
+let busy = null, mix = null, pace = .8, sleepy; const mixKey = () => JSON.stringify([S.speed, spoken().map(sig)]);
+const about = s => s < 55 ? `about ${Math.max(5, Math.ceil(s / 5) * 5)} s` : `about ${Math.round(s / 60) || 1} min`, left = list => list.reduce((s, l) => s + guess(l), 0) * pace, tell = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
+function summary() {
+  const all = spoken(), todo = all.filter(l => !done(l)), go = $('go'); go.className = 'btn' + (busy || todo.length ? ' gold' : ''); go.disabled = !busy && !todo.length;
+  const [a, b] = busy ? ['Stop', ''] : !all.length ? ['Perform', 'write a line first'] : !todo.length ? ['All performed', 'change a line to redo it'] : [todo.length === all.length ? 'Perform' : `Perform ${todo.length} new`, about(left(todo))]; go.replaceChildren(a, ...(b ? [make('small', { textContent:b })] : []));
+  $('mp3').disabled = !!busy || !all.length || !!todo.length; $('play').disabled = $('mp3').disabled; $('play').innerHTML = head.kind === 'mix' && !audio.paused ? PAUSE : PLAY; $('play').ariaLabel = head.kind === 'mix' && !audio.paused ? 'Pause' : 'Play'; $('speed').replaceChildren(S.speed + '×', make('small', { textContent:'speed' })); dock();
+}
+async function perform(list) {
+  if (busy || !loaded || !list.length) return; audio.pause(); let stop = false, bad = 0; const start = performance.now();
+  try { sleepy = await navigator.wakeLock?.request('screen'); } catch { /* the screen may turn off */ }
+  for (const [i, l] of list.entries()) {
+    const key = sig(l); busy = { key:l.key, halt:() => { stop = true; engine({ do:'stop' }); tell('Stopping.'); } }; shares[l.key] = 0; delete failed[l.key]; paint(l); summary(); tell(list.length > 1 ? `Line ${i + 1} of ${list.length}, ${about(left(list.slice(i)))} left` : `Performing, ${about(left([l]))} left`);
+    rows.get(l.key)?.box.scrollIntoView({ block:'nearest', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    try { const r = await call({ do:'line', key:l.key, text:l.text, mood:l.mood, voice:S.voice, take:l.take }); if (!r.sound) stop = true; else { const seconds = r.sound.length / 24000; takes.set(key, { sound:r.sound, wave:r.wave, seconds }); if (takes.size > 300) takes.delete(takes.keys().next().value); pace = pace * .5 + r.took / guess(l) * .5; } }
+    catch (e) { console.error(e); bad++; failed[l.key] = 'This line didn’t work. Change it a little and try again.'; }
+    busy = null; paint(l); if (stop) break;
+  }
+  try { await sleepy?.release(); } catch { /* already gone */ } summary();
+  tell(bad ? 'Something didn’t work. Look for the red text.' : stop ? 'Stopped. Finished lines are kept.' : spoken().every(done) ? 'Ready. Press play.' : 'Ready.', bad); if (!stop && !bad && spoken().every(done)) await blend().catch(() => 0);
+}
+$('go').onclick = () => busy ? busy.halt() : perform(spoken().filter(l => !done(l)));
+let blending; async function blend() { // the whole script as one recording
+  const made = mixKey(); if (mix?.made === made) return mix; if (blending?.made === made) return blending.job;
+  const job = (async () => { const r = await call({ do:'mix', speed:S.speed, lines:spoken().map(l => ({ sound:done(l).sound, mood:l.mood, text:l.text })) }); const old = mix; mix = { made, places:r.places, seconds:r.seconds, mix:r.mix, url:URL.createObjectURL(new Blob([r.wav], { type:'audio/wav' })) }; if (old) { if (head.kind === 'mix') { audio.pause(); audio.removeAttribute('src'); head = {}; } URL.revokeObjectURL(old.url); } dock(); return mix; })();
+  blending = { made, job }; try { return await job; } finally { blending = null; }
+}
+
+/* Playing: the whole script, or one line */
+const audio = $('audio'); let head = {};
+const begin = () => audio.play().catch(e => { if (e.name !== 'AbortError') toast('Press play again.'); });
+async function whole(at) { if (head.kind !== 'mix' || mix?.made !== mixKey()) { const m = await blend(); head = { kind:'mix' }; audio.src = m.url; } if (at != null) audio.currentTime = at; await begin(); }
+$('play').onclick = () => head.kind === 'mix' && !audio.paused ? audio.pause() : whole().catch(e => toast(e.message));
+function one(l) {
+  const d = done(l); if (!d) return; if (head.key === l.key && head.take === d) return audio.paused ? begin() : audio.pause();
+  d.url ||= URL.createObjectURL(new Blob([wav(d.sound, 24000)], { type:'audio/wav' }));
+  head = { kind:'line', key:l.key, take:d }; audio.src = d.url; begin();
+}
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; let beat;
+const state = () => { S.lines.forEach(paint); summary(); cancelAnimationFrame(beat); if (!audio.paused && head.kind === 'mix') { const f = () => { dock(); tell(`${clock(audio.currentTime)} / ${clock(mix?.seconds || 0)}`); beat = requestAnimationFrame(f); }; f(); } };
+audio.onplay = audio.onpause = state; audio.onended = () => { audio.currentTime = 0; state(); if (!busy) tell('Ready. Press play.'); };
+$('seek').onpointerdown = e => { if (mix?.made !== mixKey() || busy) return; const at = e.clientX - $('seek').getBoundingClientRect().left; const s = spans.find(([a, w]) => at < a + w + 6) || spans.at(-1); if (s?.[2]) whole(s[2][0] + Math.max(0, Math.min(1, (at - s[0]) / s[1])) * (s[2][1] - s[2][0])); };
+$('speed').onclick = () => { const all = [.9, 1, 1.1, 1.2]; S.speed = all[(all.indexOf(S.speed) + 1) % 4]; changed(); if (!busy && spoken().length && spoken().every(done)) blend().catch(() => 0); };
+
+/* Saving */
+const give = async (file, filename) => {
+  const f = new File([file], filename, { type:'audio/mpeg' });
+  if (navigator.canShare?.({ files:[f] })) { try { await navigator.share({ files:[f] }); } catch (e) { if (e.name === 'NotAllowedError') toast('Your MP3 is ready.', 'Save it', () => give(file, filename)); else if (e.name !== 'AbortError') toast('It couldn’t be saved. Try again.'); } return; }
+  const a = make('a', { href:URL.createObjectURL(file), download:filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+$('mp3').onclick = async () => { // the phone only opens its Save menu straight after a tap, so a slow one asks for another tap
+  try { const m = await blend(); if (!m.mp3) { tell('Making your MP3.'); m.mp3 = (await call({ do:'mp3', mix:m.mix })).mp3; tell('Ready. Press play.'); } await give(new Blob([m.mp3], { type:'audio/mpeg' }), `remus-${new Date().toLocaleDateString('en-CA')}.mp3`); }
+  catch (e) { console.error(e); toast('It couldn’t be saved. Try again.'); }
+};
+
+/* Start */
+$('cast').append(...VOICES.map(v => { const c = make('canvas', { style:'width:40px;height:40px' }); emblem(c, v, 40); const b = make('button', { className:'who', onclick:() => { if (busy) return toast('Wait until the lines are finished.'); S.voice = v.id; [...$('cast').children].forEach(x => x.setAttribute('aria-pressed', x === b)); changed(); tell(spoken().every(done) ? 'Ready. Press play.' : `Press Perform to hear ${v.name}.`); } }, c, make('span', {}, make('b', { textContent:v.name }), make('small', { textContent:v.about }))); b.setAttribute('aria-pressed', v.id === S.voice); return b; }));
+emblem($('face'), VOICES[0], 148);
+const boot = async data => {
+  if (data?.lines) accept(data); [...$('cast').children].forEach((b, i) => b.setAttribute('aria-pressed', VOICES[i].id === S.voice)); render(); summary(); tell('Press Perform to hear your lines.');
+  try { list = (await (await fetch('files.json')).json()).files; await start(); } catch { $('fp').textContent = 'The app didn’t load properly. Check your internet, then close it and open it again.'; return; }
+  const mb = Math.round(list.reduce((s, f) => s + f.size, 0) / 1e6); let here = false; try { here = !!localStorage.getItem('remus-phone-here'); } catch { /* ask */ }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || matchMedia('(display-mode:standalone)').matches; $('home').hidden = here || !apple || app; if (apple && !app) { $('get').textContent = 'Or try it here in Safari'; $('get').classList.remove('gold'); }
+  if (here) return get(); $('fp').textContent = `He acts out your lines right here, with no computer and no internet needed while he talks. The voice is a ${mb} MB download, once, so use Wi-Fi.`; $('get').hidden = false;
+};
+boot(); navigator.serviceWorker?.register('sw.js').catch(() => 0);
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; S.lines.forEach(l => { const r = rows.get(l.key); if (r) fit(r.text); strip(l); }); } dock(); }); document.fonts?.ready.then(() => S.lines.forEach(l => { const r = rows.get(l.key); if (r) fit(r.text); }));
+}
+</script>
+</body>
+</html>

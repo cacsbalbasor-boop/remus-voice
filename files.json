@@ -1,0 +1,58 @@
+{
+ "files": [
+  {
+   "name": "ort.wasm",
+   "path": "data/ort-wasm-0.bin",
+   "size": 14848852,
+   "id": "data/ort-wasm-0.bin4b884c203b0f"
+  },
+  {
+   "name": "plan.json",
+   "path": "data/plan-json-0.bin",
+   "size": 85800,
+   "id": "data/plan-json-0.bin7eddbf204863"
+  },
+  {
+   "name": "words.bin",
+   "path": "data/words-bin-0.bin",
+   "size": 8194048,
+   "id": "data/words-bin-0.bin82c06e512863"
+  },
+  {
+   "name": "voices.bin",
+   "path": "data/voices-bin-0.bin",
+   "size": 4517888,
+   "id": "data/voices-bin-0.binf141e9ed505e"
+  },
+  {
+   "name": "main.onnx",
+   "path": "data/main-onnx-0.bin",
+   "size": 26000000,
+   "id": "data/main-onnx-0.bin288552f541e3"
+  },
+  {
+   "name": "main.onnx",
+   "path": "data/main-onnx-1.bin",
+   "size": 26000000,
+   "id": "data/main-onnx-1.bine1825df003b0"
+  },
+  {
+   "name": "main.onnx",
+   "path": "data/main-onnx-2.bin",
+   "size": 24179608,
+   "id": "data/main-onnx-2.bin676c51320aba"
+  },
+  {
+   "name": "flow.onnx",
+   "path": "data/flow-onnx-0.bin",
+   "size": 9962530,
+   "id": "data/flow-onnx-0.bin3dd781ee5abe"
+  },
+  {
+   "name": "decode.onnx",
+   "path": "data/decode-onnx-0.bin",
+   "size": 22684077,
+   "id": "data/decode-onnx-0.bin3630450a3297"
+  }
+ ]
+}
