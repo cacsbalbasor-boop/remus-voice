@@ -10,7 +10,7 @@
    "name": "plan.json",
    "path": "data/plan-json-0.bin",
    "size": 85800,
-   "id": "data/plan-json-0.bin7eddbf204863"
+   "id": "data/plan-json-0.binca47e5f92093"
   },
   {
    "name": "words.bin",
@@ -21,8 +21,8 @@
   {
    "name": "voices.bin",
    "path": "data/voices-bin-0.bin",
-   "size": 4517888,
-   "id": "data/voices-bin-0.binf141e9ed505e"
+   "size": 4505600,
+   "id": "data/voices-bin-0.binebb3788b7e2e"
   },
   {
    "name": "main.onnx",
